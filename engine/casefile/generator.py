@@ -11,6 +11,7 @@ from . import GENERATOR_VERSION
 from .case import Case
 from .cluegen import clue_pool
 from .model import Difficulty
+from .narrative import apply_narrative
 from .solver import ClueSetChecker
 from .world import WorldConfig, case_from_world, generate_world
 
@@ -133,6 +134,7 @@ def build_case(seed: int, config: WorldConfig | None = None) -> tuple[Case, Gene
     case = case.with_clues(clues)
     rating = rate_case(case)
     case = case.model_copy(update={"difficulty": rating.difficulty, "walkthrough": rating.steps})
+    case = apply_narrative(case)
     stats = GenerationStats(
         seed=seed,
         attempts=1,

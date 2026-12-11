@@ -17,17 +17,19 @@
 - [x] Tests: generated clues hold + satisfiable, tiny unique/ambiguous cases, truth ∈ solutions (1,000 seeds), contradictions → UNSAT
 
 ## Phase 3 — Case generator, minimizer, difficulty rater, benchmark
-- [ ] Reveal clues (weighted by type) until unique, then minimize
-- [ ] `generate_case(seed, difficulty_target)` with deterministic seed retries
-- [ ] human_solver.py: propagation + case splits, walkthrough steps, Easy/Medium/Hard
-- [ ] bench/run_benchmark.py over seeds 0–9999 → bench/results.json + bench/RESULTS.md
-- [ ] Tests for minimizer irreducibility and human-solver correctness
+- [x] Reveal clues (weighted by type) until unique, then minimize
+- [x] `generate_case(seed, difficulty_target)` with deterministic seed retries
+- [x] human_solver.py: propagation + case splits, walkthrough steps, Easy/Medium/Hard
+- [x] bench/run_benchmark.py (multiprocessing) → bench/results.json + bench/RESULTS.md
+- [ ] Full 10,000-case benchmark run committed
+- [x] Tests for minimizer irreducibility and human-solver correctness
+- [x] CLI: `casefile generate --seed N [--difficulty d] [--public]`, `casefile verify case.json`
 
 ## Phase 4 — Narrative + FastAPI
-- [ ] Template narrative (title, intro, bios, ≥4 phrasings per clue type)
-- [ ] API endpoints: /health, POST /cases, GET /cases/{id}, accuse, hint, solution
-- [ ] LRU in-memory store; no truth leaks before accusation (test)
-- [ ] TestClient tests for all endpoints + errors
+- [x] Template narrative (title, intro, bios, ≥4 phrasings per clue type)
+- [x] API endpoints: /health, POST /cases, GET /cases/{id}, accuse, hint, solution
+- [x] LRU in-memory store; no truth leaks before accusation (test)
+- [x] TestClient tests for all endpoints + errors
 
 ## Phase 5 — Detective-mode web UI
 - [ ] Case select, case file, SVG map, timeline grid, evidence board, detective mode
@@ -42,5 +44,6 @@
 - [ ] CI green, final PROGRESS update
 
 ## Notes for next session
+- The 10k benchmark is being run against the Phase 3 code (narrative text does not change clue selection).
 - Phases 1–2 complete. `Case` moved to `casefile/case.py` (it needs the clue union).
 - The 1,000-seed Z3 property test takes ~100 s; acceptable, but a candidate for speed-up.

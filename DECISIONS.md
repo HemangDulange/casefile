@@ -24,3 +24,26 @@ One line per decision: what was decided, and why.
 - **Culprit's lies in the pool: a false location at the murder slot and a false "I was with X".** These are the classic detective-story lies and give the rater alibi-lie reasoning to detect.
 - **`ClueSetChecker` checks uniqueness as UNSAT(clues ∧ answer ≠ truth) with indicator literals.** Equivalent to find-model + blocking clause when the truth satisfies the clues, and one incremental call instead of two.
 - **Z3 `unknown` raises** rather than being treated as sat/unsat — a silent wrong answer would break the uniqueness guarantee.
+
+## Phase 3
+- **Forensic attribute clues only enter the pool if ≥ 2 motive suspects match them.** Otherwise a unique shoe size named the killer and minimized cases collapsed to 2 clues.
+- **The murder weapon's own location is never a clue — the weapon is found by eliminating the others.** Keeps the weapon a (small) deduction instead of a lookup.
+- **Time-of-death windows are 1–3 slots wide (never exact).** An exact time made the "alone in the room" rule do all the work.
+- **Shoe sizes drawn from 39–44** so footprints are shared by several suspects.
+- **Reveal weights favour weak clues (absence, together, statements) over sightings** → more interesting minimized cases.
+- **Minimization = one greedy pass in a seeded random order.** Produces an irreducible set (every remaining clue is necessary), which is what the spec asks for; a minimum set would be NP-hard to guarantee.
+- **Generator retries derived seeds (sha256 of seed:attempt) until the human solver finishes**, so every served case has a complete walkthrough. `case.seed` stores the effective seed, so it reproduces exactly.
+- **Human solver uses bitmasks and is sound by construction** (every rule is a valid inference; splits only remove refuted hypotheses), hence its answer always equals the truth when it finishes.
+- **Depth-2 splits only branch on culprit / weapon / murder-time hypotheses**, with cell hypotheses at depth 1 — keeps rating fast enough for the 10k benchmark.
+- **"Lie reasoning" counts towards Hard only when it actually narrows the culprit set.**
+- **Benchmark verifies every case with `count_solutions(limit=2)`, `is_unique` and `truth_is_solution`** — three independent Z3 runs.
+
+## Phase 4
+- **Narrative uses its own RNG (`"narrative:<seed>"`)** so prose can change without changing clues/answers.
+- **Narrative never reads the ground truth**; the culprit's lie is phrased exactly like any other statement.
+- **Suspect bios avoid pronouns** — names carry no declared gender.
+- **One accusation per case** (second → 409); solution unlocks only after it (403 before).
+- **Scoring:** base 500/750/1000 for easy/medium/hard, −15% of base per hint, half score for right culprit + wrong weapon, 0 otherwise.
+- **Hints never include the final "solved" step** — hints guide, they don't hand over the answer. Hints after the accusation are free.
+- **Case ids are random 12-hex strings; store is an LRU `OrderedDict` (default cap 256, `CASEFILE_STORE_CAPACITY`).**
+- **The API can also serve the built web app (`CASEFILE_WEB_DIST`)** so Docker needs only one container.
