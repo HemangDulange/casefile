@@ -231,3 +231,10 @@ def test_spa_serving(tmp_path):
     assert client.get("/assets/app.js").text == "console.log(1)"
     assert client.get("/favicon.svg").text == "<svg/>"
     assert client.get("/health").json()["status"] == "ok"
+
+
+def test_api_prefix_mirrors_routes(client):
+    assert client.get("/api/health").json()["status"] == "ok"
+    created = client.post("/api/cases", json={"seed": 8}).json()
+    assert client.get(f"/api/cases/{created['id']}").json() == created
+    assert client.get(f"/cases/{created['id']}").json() == created

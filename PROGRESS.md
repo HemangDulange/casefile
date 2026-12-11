@@ -32,9 +32,16 @@
 - [x] TestClient tests for all endpoints + errors
 
 ## Phase 5 — Detective-mode web UI
-- [ ] Case select, case file, SVG map, timeline grid, evidence board, detective mode
-- [ ] Accuse + walkthrough replay, hints with counter, localStorage progress
-- [ ] Vite proxy + `make dev`; Vitest tests
+- [x] Case select (difficulty or case number), case file (intro, victim, suspect dossiers)
+- [x] SVG map from the adjacency graph (force layout + box separation); click a room → its clues + timeline layer
+- [x] Timeline grid suspects × slots with here / not here / unknown marks, auto-exclusion, deduction + conflict highlighting
+- [x] Evidence board: pin, drag, string links, notes
+- [x] Detective mode highlights clues (and map rooms) mentioning the selected suspect
+- [x] Accuse screen + step-by-step walkthrough replay + true timeline
+- [x] Hint button with counter (score drops 15% per hint)
+- [x] Progress saved per case in localStorage (all access wrapped in try/catch)
+- [x] Vite dev proxy `/api` → API; `make dev` runs both
+- [x] Vitest tests: grid logic, board, layout, storage, clue helpers, API client (28 tests)
 
 ## Phase 6 — Polish
 - [ ] Dockerfile + docker-compose.yml

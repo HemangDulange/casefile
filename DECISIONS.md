@@ -47,3 +47,12 @@ One line per decision: what was decided, and why.
 - **Hints never include the final "solved" step** — hints guide, they don't hand over the answer. Hints after the accusation are free.
 - **Case ids are random 12-hex strings; store is an LRU `OrderedDict` (default cap 256, `CASEFILE_STORE_CAPACITY`).**
 - **The API can also serve the built web app (`CASEFILE_WEB_DIST`)** so Docker needs only one container.
+
+## Phase 5
+- **API also mounted under `/api`** (same router twice); the web app always calls `/api/...`, so dev (Vite proxy) and prod (single container) use the same URLs.
+- **No client-side router** — four tabs in one screen keep state simple and survive reloads via localStorage.
+- **Timeline grid has one layer per room**: pick a room on the map, then mark each suspect/slot "here / not here". Marking "here" auto-marks every other room "not here"; a cell with all-but-one room excluded shows the deduced room; all rooms excluded = conflict (red).
+- **Map layout: deterministic Fruchterman–Reingold + an axis-aligned box separation pass** so room labels never overlap.
+- **Progress keyed by case id** in `localStorage` under `casefile:v1:`; the select screen offers "Resume" only if the API still has that case (the store is in-memory).
+- **Fonts are system stacks (Georgia / Courier-style mono)** — no external font downloads, works offline.
+- **Logic lives in pure TS modules (grid.ts, board.ts, layout.ts, storage.ts, api.ts)** so it is unit-testable without a DOM.

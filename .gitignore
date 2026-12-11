@@ -14,3 +14,4 @@ web/coverage/
 .env
 .DS_Store
 bench/.cache/
+*.tsbuildinfo

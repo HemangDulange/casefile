@@ -10,7 +10,7 @@ import secrets
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -154,6 +154,7 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
     )
     store = CaseStore(capacity)
     app.state.store = store
+    router = APIRouter()
 
     def get_session(case_id: str) -> CaseSession:
         session = store.get(case_id)
@@ -161,7 +162,7 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             raise HTTPException(status_code=404, detail="case not found")
         return session
 
-    @app.get("/health", response_model=Health)
+    @router.get("/health", response_model=Health)
     def health() -> Health:
         return Health(
             status="ok",
@@ -170,7 +171,7 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             cases_in_memory=len(store),
         )
 
-    @app.post("/cases", response_model=PublicCase, status_code=201)
+    @router.post("/cases", response_model=PublicCase, status_code=201)
     def create_case(req: CreateCaseRequest | None = None) -> PublicCase:
         req = req or CreateCaseRequest()
         seed = req.seed if req.seed is not None else secrets.randbelow(2**31)
@@ -180,11 +181,11 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         return public_case(store.add(case))
 
-    @app.get("/cases/{case_id}", response_model=PublicCase)
+    @router.get("/cases/{case_id}", response_model=PublicCase)
     def get_case(case_id: str) -> PublicCase:
         return public_case(get_session(case_id))
 
-    @app.post("/cases/{case_id}/accuse", response_model=AccuseResponse)
+    @router.post("/cases/{case_id}/accuse", response_model=AccuseResponse)
     def accuse(case_id: str, req: AccuseRequest) -> AccuseResponse:
         session = get_session(case_id)
         case = session.case
@@ -221,7 +222,7 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             hints_used=session.hints_used,
         )
 
-    @app.post("/cases/{case_id}/hint", response_model=HintResponse)
+    @router.post("/cases/{case_id}/hint", response_model=HintResponse)
     def hint(case_id: str) -> HintResponse:
         session = get_session(case_id)
         steps = hint_steps(session)
@@ -240,7 +241,7 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             max_score=max_score(session),
         )
 
-    @app.get("/cases/{case_id}/solution", response_model=SolutionResponse)
+    @router.get("/cases/{case_id}/solution", response_model=SolutionResponse)
     def solution(case_id: str) -> SolutionResponse:
         session = get_session(case_id)
         if session.accusation is None:
@@ -259,6 +260,10 @@ def create_app(capacity: int = DEFAULT_CAPACITY, web_dist: str | None = None) ->
             your_accusation=AccuseRequest(culprit=acc.culprit, weapon=acc.weapon),
             score=acc.score,
         )
+
+    # same routes at the root (documented) and under /api (used by the web app)
+    app.include_router(router)
+    app.include_router(router, prefix="/api", include_in_schema=False)
 
     if web_dist and Path(web_dist).is_dir():
         dist = Path(web_dist).resolve()
