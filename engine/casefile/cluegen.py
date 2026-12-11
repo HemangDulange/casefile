@@ -65,26 +65,33 @@ def clue_pool(case: Case, rng: random.Random) -> list:
             wrong = rng.choice([r for r in range(n_rooms) if r != pos[s][t]])
             pool.append(AbsenceClue(suspect=s, room=wrong, slot=t, witness=rng.choice(witnesses)))
 
-    # weapon locations
+    # weapon locations — never the murder weapon's own room: the weapon is found by elimination
     for w, r in enumerate(truth.weapon_rooms):
-        pool.append(WeaponLocationClue(weapon=w, room=r))
+        if w != truth.weapon:
+            pool.append(WeaponLocationClue(weapon=w, room=r))
 
     # time-of-death windows of several widths
     ms = truth.murder_slot
-    for width in (0, 1, 2, 3):
+    for width in (1, 2, 3):
         lo_min = max(0, ms - width)
         lo_max = min(ms, n_slots - 1 - width)
         if lo_min <= lo_max:
             lo = rng.randint(lo_min, lo_max)
             pool.append(TimeOfDeathClue(earliest=lo, latest=lo + width))
 
-    # killer attributes
+    # killer attributes — only clues that leave at least two motive suspects standing, so a
+    # forensic report narrows the field but never names the killer on its own
     killer = case.suspects[culprit]
-    pool.append(HandednessClue(hand=killer.handedness))
-    pool.append(ShoeSizeClue(size=killer.shoe_size))
-    for width in (10, 20):
+    candidates = [
+        HandednessClue(hand=killer.handedness),
+        ShoeSizeClue(size=killer.shoe_size),
+    ]
+    for width in (6, 10, 16):
         lo = killer.height_cm - rng.randint(0, width)
-        pool.append(HeightClue(min_cm=lo, max_cm=lo + width))
+        candidates.append(HeightClue(min_cm=lo, max_cm=lo + width))
+    for clue in candidates:
+        if sum(case.suspects[s].motive for s in clue.matching(case.suspects)) >= 2:
+            pool.append(clue)
 
     # statements
     for s in range(n_sus):
