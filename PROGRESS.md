@@ -10,10 +10,11 @@
 - [x] Tests: determinism, adjacency, culprit alone, connectivity — 1,000-seed property test
 
 ## Phase 2 — Clues + Z3 solver
-- [ ] Every clue type as a Pydantic model with `to_z3(ctx)` and `holds(truth)`
-- [ ] solver.py: `is_consistent`, `find_solution`, `is_unique`, `count_solutions`
-- [ ] Alibi lies: innocent statements hard, culprit's optional (implication on culprit var)
-- [ ] Tests: generated clues hold + satisfiable, tiny unique/ambiguous cases, truth ∈ solutions (1,000 seeds), contradictions → UNSAT
+- [x] Every clue type as a Pydantic model with `to_z3(ctx)` and `holds(truth, suspects)`
+- [x] solver.py: `is_consistent`, `find_solution`, `is_unique`, `count_solutions` (+ `solutions`, `truth_is_solution`, `is_valid`, incremental `ClueSetChecker`)
+- [x] Alibi lies: innocent statements hard, culprit's optional (implication on culprit var)
+- [x] Clue pool generator (cluegen.py) incl. the culprit's lies
+- [x] Tests: generated clues hold + satisfiable, tiny unique/ambiguous cases, truth ∈ solutions (1,000 seeds), contradictions → UNSAT
 
 ## Phase 3 — Case generator, minimizer, difficulty rater, benchmark
 - [ ] Reveal clues (weighted by type) until unique, then minimize
@@ -41,4 +42,5 @@
 - [ ] CI green, final PROGRESS update
 
 ## Notes for next session
-- Phase 1 complete. `Case.clues` is untyped until Phase 2 introduces the clue models.
+- Phases 1–2 complete. `Case` moved to `casefile/case.py` (it needs the clue union).
+- The 1,000-seed Z3 property test takes ~100 s; acceptable, but a candidate for speed-up.

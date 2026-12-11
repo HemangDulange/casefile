@@ -10,9 +10,9 @@ import random
 from dataclasses import dataclass
 
 from . import names
+from .case import Case
 from .model import (
     N_SLOTS,
-    Case,
     Frozen,
     GroundTruth,
     Map,

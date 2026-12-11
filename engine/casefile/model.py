@@ -146,33 +146,3 @@ class WalkthroughStep(Frozen):
     rule: str
     text: str
     split_depth: int = 0
-
-
-class Case(BaseModel):
-    """A full case. `truth` is None in the public (player) view."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    seed: int
-    generator_version: str
-    title: str = ""
-    setting: str
-    intro: str = ""
-    map: Map
-    slots: list[TimeSlot] = Field(default_factory=all_slots)
-    suspects: list[Suspect]
-    weapons: list[Weapon]
-    victim: Victim
-    body_room: int
-    clues: list = Field(default_factory=list)  # list[Clue]; typed in casefile.clues
-    truth: GroundTruth | None = None
-    difficulty: Difficulty | None = None
-    walkthrough: list[WalkthroughStep] = Field(default_factory=list)
-
-    @property
-    def n_slots(self) -> int:
-        return len(self.slots)
-
-    def public_view(self) -> Case:
-        """Copy without anything that reveals the answer."""
-        return self.model_copy(update={"truth": None, "walkthrough": []})
