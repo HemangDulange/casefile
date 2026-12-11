@@ -1,0 +1,44 @@
+# Progress
+
+## Phase 1 — Setup + world generator
+- [x] Folder layout (engine/, api/, web/, bench/, docs/)
+- [x] SPEC.md, PROGRESS.md, DECISIONS.md
+- [x] Makefile (install, test, lint, bench, dev), pyproject.toml, .gitignore
+- [x] GitHub Actions workflow (lint + tests on push)
+- [x] Domain model: Room, Map, Suspect, Weapon, TimeSlot, GroundTruth, Case
+- [x] Seeded world generator (connected 6–10 room manor map, suspects, valid timelines, culprit alone with victim)
+- [x] Tests: determinism, adjacency, culprit alone, connectivity — 1,000-seed property test
+
+## Phase 2 — Clues + Z3 solver
+- [ ] Every clue type as a Pydantic model with `to_z3(ctx)` and `holds(truth)`
+- [ ] solver.py: `is_consistent`, `find_solution`, `is_unique`, `count_solutions`
+- [ ] Alibi lies: innocent statements hard, culprit's optional (implication on culprit var)
+- [ ] Tests: generated clues hold + satisfiable, tiny unique/ambiguous cases, truth ∈ solutions (1,000 seeds), contradictions → UNSAT
+
+## Phase 3 — Case generator, minimizer, difficulty rater, benchmark
+- [ ] Reveal clues (weighted by type) until unique, then minimize
+- [ ] `generate_case(seed, difficulty_target)` with deterministic seed retries
+- [ ] human_solver.py: propagation + case splits, walkthrough steps, Easy/Medium/Hard
+- [ ] bench/run_benchmark.py over seeds 0–9999 → bench/results.json + bench/RESULTS.md
+- [ ] Tests for minimizer irreducibility and human-solver correctness
+
+## Phase 4 — Narrative + FastAPI
+- [ ] Template narrative (title, intro, bios, ≥4 phrasings per clue type)
+- [ ] API endpoints: /health, POST /cases, GET /cases/{id}, accuse, hint, solution
+- [ ] LRU in-memory store; no truth leaks before accusation (test)
+- [ ] TestClient tests for all endpoints + errors
+
+## Phase 5 — Detective-mode web UI
+- [ ] Case select, case file, SVG map, timeline grid, evidence board, detective mode
+- [ ] Accuse + walkthrough replay, hints with counter, localStorage progress
+- [ ] Vite proxy + `make dev`; Vitest tests
+
+## Phase 6 — Polish
+- [ ] Dockerfile + docker-compose.yml
+- [ ] README with numbers, Mermaid diagram, uniqueness + difficulty explanations
+- [ ] Playwright screenshots in docs/screenshots/
+- [ ] docs/RESUME.md
+- [ ] CI green, final PROGRESS update
+
+## Notes for next session
+- Phase 1 complete. `Case.clues` is untyped until Phase 2 introduces the clue models.

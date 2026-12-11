@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casefile"
+version = "0.1.0"
+description = "Procedural noir detective cases with Z3-proven unique solutions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "z3-solver>=4.12",
+  "pydantic>=2.5",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "hypothesis>=6.90",
+  "ruff>=0.4",
+  "httpx>=0.27",
+]
+
+[project.scripts]
+casefile = "casefile.cli:main"
+
+[tool.setuptools]
+package-dir = { "casefile" = "engine/casefile", "casefile_api" = "api/casefile_api" }
+packages = ["casefile", "casefile_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["engine/tests", "api/tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["casefile", "casefile_api"]
