@@ -84,8 +84,10 @@ def test_world_properties(seed):
     assert sum(s.motive for s in w.suspects) >= 2
     # all world rules hold
     assert world_violations(w) == []
-    # names unique
-    assert len({s.name for s in w.suspects} | {w.victim.name}) == len(w.suspects) + 1
+    # names unique, including first names and surnames
+    people = [s.name for s in w.suspects] + [w.victim.name]
+    assert len({n.split()[0] for n in people}) == len(people)
+    assert len({n.split()[-1] for n in people}) == len(people)
 
 
 @settings(max_examples=200, deadline=None)

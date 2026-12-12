@@ -87,24 +87,24 @@ CLUE_TEMPLATES: dict[str, list[str]] = {
         "CAMERA LOG — Grainy, but clear enough: {who}, the {room}, {time}.",
     ],
     "sighting_witness": [
-        'WITNESS STATEMENT — {witness}: "I saw {who} in the {room} at {time}, plain as day."',
-        'WITNESS STATEMENT — {witness}: "{who}? In the {room}. Must have been {time}."',
-        'WITNESS STATEMENT — {witness}: "At {time} I brought a tray to the {room}. {who} was '
+        'WITNESS STATEMENT — {Witness}: "I saw {who} in the {room} at {time}, plain as day."',
+        'WITNESS STATEMENT — {Witness}: "{who}? In the {room}. Must have been {time}."',
+        'WITNESS STATEMENT — {Witness}: "At {time} I brought a tray to the {room}. {who} was '
         'there."',
-        "WITNESS STATEMENT — {witness} swears {who} was in the {room} at {time}.",
+        "WITNESS STATEMENT — {Witness} swears {who} was in the {room} at {time}.",
     ],
     "together": [
-        'WITNESS STATEMENT — {witness}: "At {time}, {a} and {b} were together. Same room, '
+        'WITNESS STATEMENT — {Witness}: "At {time}, {a} and {b} were together. Same room, '
         'thick as thieves."',
-        "WITNESS STATEMENT — {witness} saw {a} with {b} at {time}, though can't recall which room.",
-        'WITNESS STATEMENT — {witness}: "I remember {a} and {b} side by side at {time}."',
+        "WITNESS STATEMENT — {Witness} saw {a} with {b} at {time}, though can't recall which room.",
+        'WITNESS STATEMENT — {Witness}: "I remember {a} and {b} side by side at {time}."',
         "WITNESS STATEMENT — At {time}, {witness} noticed {a} and {b} sharing a room.",
     ],
     "absence": [
-        'WITNESS STATEMENT — {witness}: "I was in the {room} at {time}. {who} wasn\'t."',
-        "WITNESS STATEMENT — {witness} is certain {who} was not in the {room} at {time}.",
-        'WITNESS STATEMENT — {witness}: "The {room} at {time}? No sign of {who}."',
-        "WITNESS STATEMENT — {witness} checked the {room} at {time}; {who} was not there.",
+        'WITNESS STATEMENT — {Witness}: "I was in the {room} at {time}. {who} wasn\'t."',
+        "WITNESS STATEMENT — {Witness} is certain {who} was not in the {room} at {time}.",
+        'WITNESS STATEMENT — {Witness}: "The {room} at {time}? No sign of {who}."',
+        "WITNESS STATEMENT — {Witness} checked the {room} at {time}; {who} was not there.",
     ],
     "weapon_location": [
         "INVENTORY — The {weapon} was kept in the {room} all evening.",
@@ -191,8 +191,9 @@ def render_clue(clue, case: Case, rng: random.Random) -> str:
         fields["size"] = clue.size
     if clue.kind == "height":
         fields.update(lo=clue.min_cm, hi=clue.max_cm)
-    witness = getattr(clue, "witness", None) or "A member of staff"
-    fields["witness"] = witness[0].upper() + witness[1:]
+    witness = getattr(clue, "witness", None) or "a member of staff"
+    fields["witness"] = witness
+    fields["Witness"] = witness[0].upper() + witness[1:]
     template = rng.choice(CLUE_TEMPLATES[_template_key(clue)])
     return template.format(**fields)
 

@@ -1,0 +1,9 @@
+services:
+  casefile:
+    build: .
+    image: casefile:latest
+    ports:
+      - "8000:8000"
+    environment:
+      CASEFILE_STORE_CAPACITY: "256"
+    restart: unless-stopped

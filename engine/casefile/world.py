@@ -84,6 +84,20 @@ def _make_people(
     # surnames must be distinct so the narrative can say "Mr. Stroud" unambiguously
     while len({last for _, last in chosen}) < len(chosen):
         chosen = rng.sample(pairs, n_suspects + 1)
+    # first names must be distinct too (two "Horace"s in one case is confusing). Fixed up
+    # deterministically, without consuming RNG, so the rest of the world is unaffected.
+    used: set[str] = set()
+    pool = names.FIRST_NAMES
+    for i, (first, last) in enumerate(chosen):
+        if first in used:
+            start = pool.index(first)
+            first = next(
+                pool[(start + k) % len(pool)]
+                for k in range(1, len(pool))
+                if pool[(start + k) % len(pool)] not in used
+            )
+            chosen[i] = (first, last)
+        used.add(first)
     full = [f"{f} {last}" for f, last in chosen]
     occupations = rng.sample(names.OCCUPATIONS, n_suspects + 1)
     people = list(zip(full[:n_suspects], occupations[:n_suspects], strict=True))

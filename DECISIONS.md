@@ -56,3 +56,13 @@ One line per decision: what was decided, and why.
 - **Progress keyed by case id** in `localStorage` under `casefile:v1:`; the select screen offers "Resume" only if the API still has that case (the store is in-memory).
 - **Fonts are system stacks (Georgia / Courier-style mono)** — no external font downloads, works offline.
 - **Logic lives in pure TS modules (grid.ts, board.ts, layout.ts, storage.ts, api.ts)** so it is unit-testable without a DOM.
+
+## Phase 6
+- **First names are unique per case too** (screenshots showed three "Horace"s). Fixed deterministically without consuming RNG; `GENERATOR_VERSION` bumped to 2 and the 10k benchmark re-run on the final generator so published numbers match shipped code.
+- **Witness names lower-case mid-sentence** ("At 23:00, the maid…"), capitalised only when they open the line.
+- **Single container**: multi-stage Dockerfile builds the web app with Node 20, then serves it from the FastAPI app (`CASEFILE_WEB_DIST`) on Python 3.12-slim as a non-root user with a healthcheck.
+- **Docker build verified locally** with a throwaway Dockerfile variant that only adds the sandbox's TLS-intercepting CA certificate; the committed Dockerfile is the clean version.
+- **README numbers are rendered from `bench/results.json`** (`docs/build_readme.py` + `docs/README.template.md`) so they cannot drift from the benchmark.
+- **Screenshots use a fixed seed (1908, hard, eight suspects)** via `docs/take_screenshots.py` (Playwright) against the production build.
+- **`httpx2` added to dev deps** — newer Starlette's TestClient emits a deprecation warning without it.
+- **`npm audit` reports a moderate advisory in Vite 5's dev server (esbuild).** Dev-only, not shipped in the image; left as is because Vitest 2 pins Vite 5.

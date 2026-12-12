@@ -38,15 +38,15 @@ describe("box separation", () => {
       { x: 50, y: 50 },
       { x: 60, y: 60 },
     ];
-    const out = separateBoxes(centres, 118, 40, 640, 380);
-    expect(overlaps(out, 118, 40)).toBe(0);
+    const out = separateBoxes(centres, 132, 40, 640, 380);
+    expect(overlaps(out, 132, 40)).toBe(0);
     for (const p of out) {
-      expect(p.x).toBeGreaterThanOrEqual(59);
-      expect(p.x).toBeLessThanOrEqual(640 - 59);
+      expect(p.x).toBeGreaterThanOrEqual(66);
+      expect(p.x).toBeLessThanOrEqual(640 - 66);
       expect(p.y).toBeGreaterThanOrEqual(20);
       expect(p.y).toBeLessThanOrEqual(380 - 20);
     }
-    expect(separateBoxes(centres, 118, 40, 640, 380)).toEqual(out);
+    expect(separateBoxes(centres, 132, 40, 640, 380)).toEqual(out);
   });
 
   it("separates every generated map size", () => {
@@ -54,10 +54,10 @@ describe("box separation", () => {
       const edges: [number, number][] = [];
       for (let i = 1; i < n; i++) edges.push([i - 1, i], [0, i]);
       const pts = layoutGraph(n, edges).map((p) => ({
-        x: 65 + p.x * 510,
+        x: 72 + p.x * 496,
         y: 26 + p.y * 328,
       }));
-      expect(overlaps(separateBoxes(pts, 118, 40, 640, 380), 118, 40)).toBe(0);
+      expect(overlaps(separateBoxes(pts, 132, 40, 640, 380), 132, 40)).toBe(0);
     }
   });
 });

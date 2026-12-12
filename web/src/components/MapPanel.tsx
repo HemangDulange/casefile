@@ -12,7 +12,7 @@ interface Props {
 
 const W = 640;
 const H = 380;
-const BOX_W = 118;
+const BOX_W = 132;
 const BOX_H = 40;
 
 export function MapPanel({ c, selectedRoom, onSelectRoom, highlightRooms = [] }: Props) {
