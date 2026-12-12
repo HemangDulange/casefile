@@ -21,7 +21,7 @@
 - [x] `generate_case(seed, difficulty_target)` with deterministic seed retries
 - [x] human_solver.py: propagation + case splits, walkthrough steps, Easy/Medium/Hard
 - [x] bench/run_benchmark.py (multiprocessing) → bench/results.json + bench/RESULTS.md
-- [ ] Full 10,000-case benchmark run committed
+- [x] Full 10,000-case benchmark run committed (0 ambiguous, 0 unsolvable)
 - [x] Tests for minimizer irreducibility and human-solver correctness
 - [x] CLI: `casefile generate --seed N [--difficulty d] [--public]`, `casefile verify case.json`
 
@@ -44,11 +44,48 @@
 - [x] Vitest tests: grid logic, board, layout, storage, clue helpers, API client (28 tests)
 
 ## Phase 6 — Polish
-- [ ] Dockerfile + docker-compose.yml
-- [ ] README with numbers, Mermaid diagram, uniqueness + difficulty explanations
-- [ ] Playwright screenshots in docs/screenshots/
-- [ ] docs/RESUME.md
-- [ ] CI green, final PROGRESS update
+- [x] Dockerfile (multi-stage, one container serves API + web) + docker-compose.yml — build verified, container healthy
+- [x] README with benchmark numbers, Mermaid diagram, uniqueness + difficulty explanations (rendered from bench/results.json)
+- [x] Playwright screenshots in docs/screenshots/ (case select, case file, map + timeline, evidence board, solution replay)
+- [x] docs/RESUME.md
+- [x] Lint + all tests pass locally on Python 3.11 and 3.13; Starlette TestClient warning fixed
+- [x] Benchmark made resumable (`--cache`, `--max-seconds`)
+
+## Status: ✅ Project complete (all six phases)
+
+Headline: 10,000 generated cases, 0 ambiguous, 0 unsolvable, every one re-verified with Z3;
+median generation 98 ms; 6.0 clues per case after minimization; 42% easy / 39% medium / 19% hard.
+
+## Future ideas
+- Daily case: one shared seed per day with a leaderboard.
+- More clue types: phone records, "heard a scream at T", locked doors that change the map mid-evening.
+- Victim movement and body-moved cases (murder room ≠ body room).
+- Smarter minimization (try to reach a minimum, not just irreducible, clue set) and a "clue budget" per difficulty.
+- Explain contradictions in split steps more concretely (which cell emptied and why).
+- Undo/redo and keyboard shortcuts in the timeline grid; auto-fill the grid from hard clues on request.
+- Persist cases in SQLite so the server can restart without losing games.
+- Mobile layout for the evidence board (touch drag tuning).
+- Export a case as a printable PDF dossier.
+
+## Notes for next session
+- Nothing unfinished. `make bench` takes ~22 min on 2 cores; use `--cache bench/.cache/rows.jsonl --max-seconds N` to run it in chunks.
+- CI itself could not be observed from this sandbox; everything it runs (ruff, pytest on 3.11, tsc, Vitest, vite build) passes locally.
+
+## Status: ✅ Project complete (all six phases)
+
+Headline: 10,000 generated cases, 0 ambiguous, 0 unsolvable, every one re-verified with Z3;
+median generation 98 ms; 6.0 clues per case after minimization; 42% easy / 39% medium / 19% hard.
+
+## Future ideas
+- Daily case: one shared seed per day with a leaderboard.
+- More clue types: phone records, "heard a scream at T", locked doors that change the map mid-evening.
+- Victim movement and body-moved cases (murder room ≠ body room).
+- Smarter minimization (try to reach a minimum, not just irreducible, clue set) and a "clue budget" per difficulty.
+- Explain contradictions in split steps more concretely (which cell emptied and why).
+- Undo/redo and keyboard shortcuts in the timeline grid; auto-fill the grid from hard clues on request.
+- Persist cases in SQLite so the server can restart without losing games.
+- Mobile layout for the evidence board (touch drag tuning).
+- Export a case as a printable PDF dossier.
 
 ## Notes for next session
 - The 10k benchmark is being run against the Phase 3 code (narrative text does not change clue selection).

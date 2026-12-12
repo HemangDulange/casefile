@@ -133,20 +133,66 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     parser.add_argument("--out", type=Path, default=HERE)
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=None,
+        help="JSONL file of finished rows; an interrupted run resumes from it",
+    )
+    parser.add_argument(
+        "--max-seconds", type=float, default=None, help="stop early (resume later via --cache)"
+    )
     args = parser.parse_args(argv)
 
     seeds = list(range(args.start, args.start + args.n))
+    done: dict[int, dict] = {}
+    if args.cache and args.cache.exists():
+        for line in args.cache.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                if row.get("generator_version") == GENERATOR_VERSION:
+                    done[row["seed"]] = row
+    todo = [s for s in seeds if s not in done]
     t0 = time.perf_counter()
-    rows: list[dict] = []
-    if args.workers <= 1:
-        rows = [run_one(s) for s in seeds]
-    else:
-        with Pool(args.workers) as pool:
-            for i, row in enumerate(pool.imap(run_one, seeds, chunksize=16), 1):
-                rows.append(row)
-                if i % 500 == 0:
-                    print(f"{i}/{len(seeds)} cases", file=sys.stderr, flush=True)
-    wall = time.perf_counter() - t0
+    prior_wall = sum(r.get("_wall_share", 0.0) for r in done.values() if r["seed"] in seeds)
+    cache_fh = None
+    if args.cache:
+        args.cache.parent.mkdir(parents=True, exist_ok=True)
+        cache_fh = args.cache.open("a", encoding="utf-8")
+    finished_all = True
+    try:
+        if args.workers <= 1:
+            results = map(run_one, todo)
+            pool = None
+        else:
+            pool = Pool(args.workers)
+            results = pool.imap(run_one, todo, chunksize=8)
+        last = time.perf_counter()
+        for i, row in enumerate(results, 1):
+            now = time.perf_counter()
+            row["generator_version"] = GENERATOR_VERSION
+            row["_wall_share"] = now - last
+            last = now
+            done[row["seed"]] = row
+            if cache_fh:
+                cache_fh.write(json.dumps(row) + "\n")
+                cache_fh.flush()
+            if i % 500 == 0:
+                print(f"{len(done)}/{len(seeds)} cases", file=sys.stderr, flush=True)
+            if args.max_seconds and now - t0 > args.max_seconds and i < len(todo):
+                finished_all = False
+                break
+        if pool is not None:
+            pool.terminate() if not finished_all else pool.close()
+            pool.join()
+    finally:
+        if cache_fh:
+            cache_fh.close()
+    if not finished_all:
+        print(f"stopped early: {len(done)}/{len(seeds)} cases cached", file=sys.stderr)
+        return 2
+    rows = [done[s] for s in seeds]
+    wall = prior_wall + (time.perf_counter() - t0)
 
     summary = summarize(rows, wall, args.workers)
     args.out.mkdir(parents=True, exist_ok=True)

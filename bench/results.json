@@ -1,0 +1,30 @@
+{
+  "generator_version": "2",
+  "total_generated": 10000,
+  "seeds": [
+    0,
+    9999
+  ],
+  "ambiguous": 0,
+  "unsolvable": 0,
+  "avg_clues_before_minimization": 40.75,
+  "avg_clues_after_minimization": 6.04,
+  "avg_clue_pool_size": 161.85,
+  "min_clues": 3,
+  "max_clues": 17,
+  "difficulty": {
+    "easy": 4217,
+    "medium": 3856,
+    "hard": 1927
+  },
+  "avg_attempts": 1.075,
+  "avg_z3_checks": 87.7,
+  "gen_time_p50_ms": 98.0,
+  "gen_time_p95_ms": 231.4,
+  "gen_time_max_ms": 653.2,
+  "verify_time_p50_ms": 145.1,
+  "wall_time_s": 1314.8,
+  "workers": 2,
+  "python": "3.13.18",
+  "machine": "Linux x86_64, 2 CPU(s)"
+}
